@@ -10,7 +10,7 @@ on:
         description: Existing GitHub release to update
         required: true
         type: string
-        default: v0.3
+        default: v0.4
 
 permissions:
   contents: write

@@ -876,6 +876,8 @@ public partial class MainWindow : Window
 
         _cfg.UiLanguage = newLanguage;
         SettingsManager.Save(_cfg);
+        L10n.ApplyLanguage(newLanguage);
+        _tray.ApplyLanguage();
 
         var result = System.Windows.MessageBox.Show(
             L10n.T("LanguageRestartMessage"),

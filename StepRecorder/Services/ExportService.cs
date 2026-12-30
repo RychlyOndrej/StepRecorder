@@ -28,6 +28,8 @@ public sealed class ExportService
         RecordingSession session, AppSettings cfg,
         IProgress<(int current, int total, string label)>? progress = null)
     {
+        L10n.ApplyLanguage(cfg.UiLanguage);
+
         var exported = new List<string>();
         int total    = CountFormats(cfg.ExportFormats);
         int done     = 0;

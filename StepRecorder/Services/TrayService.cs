@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Windows.Forms;
+using StepRecorder.Helpers;
 
 namespace StepRecorder.Services;
 
@@ -7,6 +8,8 @@ namespace StepRecorder.Services;
 public sealed class TrayService : IDisposable
 {
     private NotifyIcon? _tray;
+    private bool _recording;
+    private int _stepCount;
 
     public event Action? ShowRequested;
     public event Action? StopAndExportRequested;
@@ -27,26 +30,29 @@ public sealed class TrayService : IDisposable
         menu.Font = new Font("Segoe UI", 9.5f);
 
         // Show
-        var show = (ToolStripMenuItem)menu.Items.Add("📋  Zobrazit");
+        var show = new ToolStripMenuItem { Name = "showItem" };
+        menu.Items.Add(show);
         show.Font = new Font(show.Font, System.Drawing.FontStyle.Bold);
         show.Click += (_, _) => ShowRequested?.Invoke();
 
         menu.Items.Add(new ToolStripSeparator());
 
         // Stop & export
-        var stop = (ToolStripMenuItem)menu.Items.Add("⏹  Zastavit a exportovat");
+        var stop = new ToolStripMenuItem { Name = "stopItem" };
+        menu.Items.Add(stop);
         stop.Enabled = false;
-        stop.Name    = "stopItem";
         stop.Click  += (_, _) => StopAndExportRequested?.Invoke();
 
         menu.Items.Add(new ToolStripSeparator());
 
         // Exit
-        var exit = (ToolStripMenuItem)menu.Items.Add("✕  Ukončit");
+        var exit = new ToolStripMenuItem { Name = "exitItem" };
+        menu.Items.Add(exit);
         exit.Click += (_, _) => ExitRequested?.Invoke();
 
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick     += (_, _) => ShowRequested?.Invoke();
+        ApplyLanguage();
     }
 
     // ── Visibility ────────────────────────────────────────────────────────
@@ -60,13 +66,29 @@ public sealed class TrayService : IDisposable
     {
         if (_tray == null) return;
 
+        _recording = recording;
+        _stepCount = stepCount;
         _tray.Icon = BuildIcon(recording);
-        _tray.Text = recording
-            ? $"StepRecorder  •  Nahrávám ({stepCount} kroků)"
-            : "StepRecorder";
+        ApplyLanguage();
+    }
 
-        if (_tray.ContextMenuStrip?.Items["stopItem"] is ToolStripMenuItem s)
-            s.Enabled = recording;
+    public void ApplyLanguage()
+    {
+        if (_tray == null) return;
+
+        if (_tray.ContextMenuStrip?.Items["showItem"] is ToolStripMenuItem show)
+            show.Text = L10n.T("TrayShowMenu");
+        if (_tray.ContextMenuStrip?.Items["stopItem"] is ToolStripMenuItem stop)
+        {
+            stop.Text = L10n.T("TrayStopAndExportMenu");
+            stop.Enabled = _recording;
+        }
+        if (_tray.ContextMenuStrip?.Items["exitItem"] is ToolStripMenuItem exit)
+            exit.Text = L10n.T("TrayExitMenu");
+
+        _tray.Text = _recording
+            ? string.Format(L10n.T("TrayRecordingTooltipFormat"), _stepCount)
+            : "StepRecorder";
     }
 
     public void ShowBalloon(string title, string text,

@@ -16,6 +16,10 @@
   <data name="RecordingStatus" xml:space="preserve"><value>Recording...  Click in the target application.</value></data>
   <data name="RecordingStoppedStatusFormat" xml:space="preserve"><value>Recording stopped. {0} steps.</value></data>
   <data name="TrayRecordingBackground" xml:space="preserve"><value>Recording continues in background.\nDouble-click to show.</value></data>
+  <data name="TrayShowMenu" xml:space="preserve"><value>📋  Show</value></data>
+  <data name="TrayStopAndExportMenu" xml:space="preserve"><value>⏹  Stop and export</value></data>
+  <data name="TrayExitMenu" xml:space="preserve"><value>✕  Exit</value></data>
+  <data name="TrayRecordingTooltipFormat" xml:space="preserve"><value>StepRecorder  •  Recording ({0} steps)</value></data>
 
   <data name="DeleteStepConfirmTitle" xml:space="preserve"><value>Confirm</value></data>
   <data name="DeleteStepConfirmMessageFormat" xml:space="preserve"><value>Delete step {0}?</value></data>

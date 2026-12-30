@@ -1,9 +1,16 @@
-name: Release Linux AppImage
+name: Release Linux AppImage and Windows EXE
 
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing GitHub release to update
+        required: true
+        type: string
+        default: v0.3
 
 permissions:
   contents: write
@@ -11,12 +18,14 @@ permissions:
 jobs:
   appimage:
     runs-on: ubuntu-22.04
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -65,15 +74,52 @@ jobs:
             "${RUNNER_TEMP}/release-assets" \
             "${RUNNER_TEMP}/linuxdeploy.AppImage" \
             "${RUNNER_TEMP}/appimagetool.AppImage" \
-            "${GITHUB_REF_NAME}"
+            "${RELEASE_TAG}"
 
-      - name: Publish GitHub release
+      - name: Upload AppImage to GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            "${RUNNER_TEMP}/release-assets/StepRecorder-${GITHUB_REF_NAME}-x86_64.AppImage" \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "StepRecorder ${GITHUB_REF_NAME}" \
-            --generate-notes \
-            --verify-tag
+          asset="${RUNNER_TEMP}/release-assets/StepRecorder-${RELEASE_TAG}-x86_64.AppImage"
+          if gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" "$asset" --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "${RELEASE_TAG}" "$asset" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "StepRecorder ${RELEASE_TAG}" \
+              --generate-notes \
+              --verify-tag
+          fi
+
+  windows-exe:
+    runs-on: windows-latest
+    needs: appimage
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Publish self-contained Windows executable
+        run: >
+          dotnet publish StepRecorder/StepRecorder.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:IncludeAllContentForSelfExtract=true
+          --output "${{ runner.temp }}/windows-publish"
+
+      - name: Upload Windows executable to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $asset = Join-Path $env:RUNNER_TEMP "StepRecorder-$env:RELEASE_TAG-win-x64.exe"
+          Copy-Item "$env:RUNNER_TEMP/windows-publish/StepRecorder.exe" $asset
+          gh release upload "$env:RELEASE_TAG" $asset --repo "$env:GITHUB_REPOSITORY" --clobber

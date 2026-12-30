@@ -33,6 +33,8 @@ After export, the app shows generated files and lets you open them directly.
 - `.NET 9 SDK`
 - Visual Studio 2022 (recommended)
 
+Prebuilt self-contained Windows x64 and Linux AppImage downloads are available on the [Releases page](https://github.com/RychlyOndrej/StepRecorder/releases/latest).
+
 Used packages:
 
 - `QuestPDF`

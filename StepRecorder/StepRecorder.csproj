@@ -5,6 +5,7 @@
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -21,8 +22,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DocumentFormat.OpenXml" Version="3.2.0" />
-    <PackageReference Include="QuestPDF" Version="2026.2.3" />
+    <ProjectReference Include="../StepRecorder.Core/StepRecorder.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Helpers/Localization.cs" />
+    <Compile Remove="Helpers/SettingsManager.cs" />
+    <Compile Remove="Models/AppSettings.cs" />
+    <Compile Remove="Models/RecordingStep.cs" />
+    <Compile Remove="Services/ExportService.cs" />
+    <EmbeddedResource Remove="Resources/Strings.resx" />
+    <EmbeddedResource Remove="Resources/Strings.en.resx" />
   </ItemGroup>
 
   <ItemGroup>

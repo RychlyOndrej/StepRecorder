@@ -1,6 +1,6 @@
 # StepRecorder
 
-`StepRecorder` is a Windows desktop app (WPF, `.NET 9`) for recording step-by-step workflows using screenshots and exporting them as documentation.
+`StepRecorder` is a Windows desktop app (WPF, `.NET 9`) for recording step-by-step workflows using screenshots and exporting them as documentation. The repository also includes an Avalonia-based Linux client.
 
 ## Features
 
@@ -37,6 +37,33 @@ Used packages:
 
 - `QuestPDF`
 - `DocumentFormat.OpenXml`
+
+## Linux client
+
+The Linux client uses Avalonia and shares settings, localization, and PDF/MHT/DOCX export code with the Windows app.
+It requires the .NET 10 SDK/runtime and runs through X11 or XWayland.
+
+```bash
+dotnet run --project StepRecorder.Linux
+```
+
+A self-contained x86_64 AppImage is attached to tagged GitHub releases. Download it from the [Releases page](https://github.com/RychlyOndrej/StepRecorder/releases/latest), make it executable, and run it:
+
+```bash
+chmod +x StepRecorder-v*-x86_64.AppImage
+./StepRecorder-v*-x86_64.AppImage
+```
+
+The AppImage bundles the .NET runtime and native libraries. Screenshot utilities listed below must still be installed on the host.
+
+Install at least one screenshot utility for your desktop:
+
+- Wayland: `grim` (wlroots), `spectacle` (KDE), or `gnome-screenshot` (GNOME).
+- X11: ImageMagick's `import` or `scrot`.
+
+The client captures the full screen. On Wayland, the desktop may show a permission prompt for screen capture. Global mouse/key hooks depend on desktop permissions; the app does not elevate privileges or bypass compositor restrictions. Typed-key capture is unavailable on Wayland. Window targeting, crop capture, and window-title metadata are not available in the Linux client.
+
+Choose **English** in the Session tab to switch the interface and generated document labels. The Linux client targets .NET 10; the existing Windows app remains on .NET 9.
 
 ## Run in Visual Studio
 

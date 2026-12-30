@@ -43,4 +43,51 @@
   <data name="ThemeLabel" xml:space="preserve"><value>Theme:</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ExportPdfProgress" xml:space="preserve"><value>Generating PDF...</value></data>
+  <data name="ExportMhtProgress" xml:space="preserve"><value>Generating MHT...</value></data>
+  <data name="ExportWordProgress" xml:space="preserve"><value>Generating Word...</value></data>
+  <data name="ExportFinished" xml:space="preserve"><value>Done</value></data>
+  <data name="ExportMetadataFormat" xml:space="preserve"><value>Created: {0}  |  {1}  |  Duration: {2}  |  Author: {3}</value></data>
+  <data name="ExportStepsFormat" xml:space="preserve"><value>{0} steps</value></data>
+  <data name="ExportPage" xml:space="preserve"><value>Page</value></data>
+  <data name="ExportStepFormat" xml:space="preserve"><value>Step {0}: {1}</value></data>
+  <data name="ExportTimeFormat" xml:space="preserve"><value>Time: {0}  {1}</value></data>
+  <data name="ExportWindowFormat" xml:space="preserve"><value>Window: {0} [{1}]</value></data>
+  <data name="ExportKeysFormat" xml:space="preserve"><value>Keys: {0}</value></data>
+  <data name="ExportDescriptionFormat" xml:space="preserve"><value>Description: {0}</value></data>
+  <data name="ExportStepAlt" xml:space="preserve"><value>Step {0}</value></data>
+  <data name="LinuxSessionTab" xml:space="preserve"><value>Session</value></data>
+  <data name="LinuxRecordingTab" xml:space="preserve"><value>Recording</value></data>
+  <data name="LinuxStepsTab" xml:space="preserve"><value>Steps</value></data>
+  <data name="LinuxExportTab" xml:space="preserve"><value>Export</value></data>
+  <data name="LinuxSessionName" xml:space="preserve"><value>Session name</value></data>
+  <data name="LinuxOutputFolder" xml:space="preserve"><value>Output folder</value></data>
+  <data name="LinuxBrowse" xml:space="preserve"><value>Browse...</value></data>
+  <data name="LinuxExportFormats" xml:space="preserve"><value>Export formats</value></data>
+  <data name="LinuxRecordClicks" xml:space="preserve"><value>Capture mouse clicks</value></data>
+  <data name="LinuxRecordKeys" xml:space="preserve"><value>Record typed keys</value></data>
+  <data name="LinuxRecordHotkeys" xml:space="preserve"><value>Enable global hotkeys</value></data>
+  <data name="LinuxCaptureNote" xml:space="preserve"><value>The Linux version captures the full screen. Wayland may request screen-capture permission. Window selection, cursor crops, and window titles are not available in this version.</value></data>
+  <data name="LinuxStart" xml:space="preserve"><value>Start recording</value></data>
+  <data name="LinuxStop" xml:space="preserve"><value>Stop recording</value></data>
+  <data name="LinuxCaptureNow" xml:space="preserve"><value>Capture step now</value></data>
+  <data name="LinuxDescription" xml:space="preserve"><value>Step description</value></data>
+  <data name="LinuxSaveDescription" xml:space="preserve"><value>Save description</value></data>
+  <data name="LinuxSelectStep" xml:space="preserve"><value>Select a step from the list.</value></data>
+  <data name="LinuxNoSteps" xml:space="preserve"><value>No steps have been recorded yet.</value></data>
+  <data name="LinuxExportNow" xml:space="preserve"><value>Export session</value></data>
+  <data name="LinuxOpenFolder" xml:space="preserve"><value>Open output folder</value></data>
+  <data name="LinuxReady" xml:space="preserve"><value>Ready to record.</value></data>
+  <data name="LinuxRecording" xml:space="preserve"><value>Recording is running.</value></data>
+  <data name="LinuxStopped" xml:space="preserve"><value>Recording stopped.</value></data>
+  <data name="LinuxExportSuccessFormat" xml:space="preserve"><value>Export complete: {0} file(s).</value></data>
+  <data name="LinuxExportFailure" xml:space="preserve"><value>Export failed.</value></data>
+  <data name="LinuxCaptureFailure" xml:space="preserve"><value>Could not capture the screen. Install a supported utility: grim (Wayland/wlroots), spectacle (KDE), gnome-screenshot (GNOME), scrot, or ImageMagick.</value></data>
+  <data name="LinuxInputFailure" xml:space="preserve"><value>The global input hook is unavailable. Check desktop permissions; the app will not bypass them.</value></data>
+  <data name="LinuxNoStepsToExport" xml:space="preserve"><value>There are no steps to export.</value></data>
+  <data name="LinuxOpenFolderFailure" xml:space="preserve"><value>Could not open the output folder.</value></data>
+  <data name="LinuxExportBeforeNewSession" xml:space="preserve"><value>Export the current session before starting a new one.</value></data>
+  <data name="LinuxTypedKeysUnavailable" xml:space="preserve"><value>This desktop does not support capturing typed characters.</value></data>
+  <data name="LinuxImageDecodeFailure" xml:space="preserve"><value>The captured screenshot could not be decoded for annotation.</value></data>
+  <data name="LinuxHotkeyHint" xml:space="preserve"><value>Hotkeys: Ctrl+Shift+F captures a screen; Ctrl+Shift+S stops recording.</value></data>
 </root>

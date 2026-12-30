@@ -1,0 +1,79 @@
+name: Release Linux AppImage
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            libfontconfig1 \
+            libfreetype6 \
+            libfuse2 \
+            libinput10 \
+            librsvg2-bin \
+            libwayland-client0 \
+            libxkbcommon0 \
+            libxrandr2 \
+            libxt6 \
+            libxtst6
+
+      - name: Publish Linux application
+        run: >-
+          dotnet publish StepRecorder.Linux/StepRecorder.Linux.csproj
+          --configuration Release
+          --runtime linux-x64
+          --self-contained true
+          --output "${RUNNER_TEMP}/step-recorder-publish"
+
+      - name: Download packaging tools
+        env:
+          LINUXDEPLOY_SHA256: 36afdc02a991409fc418c110ecc23b1d0e89b792b437551d64a165c585efb0a1
+          APPIMAGETOOL_SHA256: e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage \
+            --output "${RUNNER_TEMP}/linuxdeploy.AppImage"
+          curl --fail --location --retry 3 \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage \
+            --output "${RUNNER_TEMP}/appimagetool.AppImage"
+          echo "${LINUXDEPLOY_SHA256}  ${RUNNER_TEMP}/linuxdeploy.AppImage" | sha256sum --check
+          echo "${APPIMAGETOOL_SHA256}  ${RUNNER_TEMP}/appimagetool.AppImage" | sha256sum --check
+          chmod +x "${RUNNER_TEMP}/linuxdeploy.AppImage" "${RUNNER_TEMP}/appimagetool.AppImage"
+
+      - name: Build AppImage
+        run: |
+          packaging/linux/build-appimage.sh \
+            "${RUNNER_TEMP}/step-recorder-publish" \
+            "${RUNNER_TEMP}/release-assets" \
+            "${RUNNER_TEMP}/linuxdeploy.AppImage" \
+            "${RUNNER_TEMP}/appimagetool.AppImage" \
+            "${GITHUB_REF_NAME}"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "${RUNNER_TEMP}/release-assets/StepRecorder-${GITHUB_REF_NAME}-x86_64.AppImage" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "StepRecorder ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag

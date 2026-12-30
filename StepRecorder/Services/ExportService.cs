@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.IO;
 using System.Net;
+using System.Runtime.Versioning;
 using System.Text;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
@@ -7,7 +9,9 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using StepRecorder.Helpers;
 using StepRecorder.Models;
+using SkiaSharp;
 using A = DocumentFormat.OpenXml.Drawing;
 using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
 using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
@@ -35,7 +39,7 @@ public sealed class ExportService
 
         if (cfg.ExportFormats.HasFlag(ExportFormatFlags.PDF))
         {
-            progress?.Report((done, total, "Generuji PDF…"));
+            progress?.Report((done, total, L10n.T("ExportPdfProgress")));
             var p = await ExportPdfAsync(session, cfg, dir);
             if (p != null) exported.Add(p);
             done++;
@@ -43,7 +47,7 @@ public sealed class ExportService
 
         if (cfg.ExportFormats.HasFlag(ExportFormatFlags.MHT))
         {
-            progress?.Report((done, total, "Generuji MHT…"));
+            progress?.Report((done, total, L10n.T("ExportMhtProgress")));
             var p = await ExportMhtAsync(session, cfg, dir);
             if (p != null) exported.Add(p);
             done++;
@@ -51,13 +55,13 @@ public sealed class ExportService
 
         if (cfg.ExportFormats.HasFlag(ExportFormatFlags.Word))
         {
-            progress?.Report((done, total, "Generuji Word…"));
+            progress?.Report((done, total, L10n.T("ExportWordProgress")));
             var p = await ExportWordAsync(session, cfg, dir);
             if (p != null) exported.Add(p);
             done++;
         }
 
-        progress?.Report((done, total, "Hotovo"));
+        progress?.Report((done, total, L10n.T("ExportFinished")));
         return exported;
     }
 
@@ -79,7 +83,8 @@ public sealed class ExportService
                         page.Size(PageSizes.A4);
                         page.Margin(35);
                         page.DefaultTextStyle(t =>
-                            t.FontFamily("Segoe UI").FontSize(10).FontColor(Colors.Grey.Darken3));
+                            t.FontFamily(OperatingSystem.IsLinux() ? "DejaVu Sans" : "Segoe UI")
+                                .FontSize(10).FontColor(Colors.Grey.Darken3));
 
                         // ─ Header ─
                         page.Header().Column(col =>
@@ -89,10 +94,11 @@ public sealed class ExportService
                                .FontSize(20).Bold().FontColor("#0078D4");
 
                             col.Item()
-                               .Text($"Vytvořeno: {session.StartTime:dd.MM.yyyy HH:mm}" +
-                                     $"  •  Kroků: {session.StepCount}" +
-                                     $"  •  Trvání: {session.Duration:mm\\:ss}" +
-                                     $"  •  Autor: {cfg.DocumentAuthor}")
+                               .Text(string.Format(L10n.T("ExportMetadataFormat"),
+                                   session.StartTime.ToString("g"),
+                                   string.Format(L10n.T("ExportStepsFormat"), session.StepCount),
+                                   session.Duration.ToString(@"mm\:ss"),
+                                   cfg.DocumentAuthor))
                                .FontSize(9).FontColor(Colors.Grey.Medium);
 
                             col.Item().LineHorizontal(1.5f).LineColor("#0078D4");
@@ -141,12 +147,13 @@ public sealed class ExportService
                                            var ext = Path.GetExtension(step.ImagePath).ToLowerInvariant();
                                            if (ext == ".tiff" || ext == ".tif")
                                            {
-                                               using var bmp = System.Drawing.Image.FromFile(step.ImagePath);
-                                               using var ms = new MemoryStream();
-                                               bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                                               if (!OperatingSystem.IsWindows())
+                                                   throw new PlatformNotSupportedException("TIFF export requires Windows.");
+
+                                               var png = ConvertTiffToPng(step.ImagePath).Data;
                                                card.Item()
                                                    .Padding(8)
-                                                   .Image(ms.ToArray())
+                                                   .Image(png)
                                                    .FitWidth();
                                            }
                                            else
@@ -191,7 +198,7 @@ public sealed class ExportService
                             .AlignCenter()
                             .Text(x =>
                             {
-                                x.Span("StepRecorder  •  Strana ").FontSize(8).FontColor(Colors.Grey.Medium);
+                                x.Span($"StepRecorder  •  {L10n.T("ExportPage")} ").FontSize(8).FontColor(Colors.Grey.Medium);
                                 x.CurrentPageNumber().FontSize(8).FontColor(Colors.Grey.Medium);
                                 x.Span(" / ").FontSize(8).FontColor(Colors.Grey.Medium);
                                 x.TotalPages().FontSize(8).FontColor(Colors.Grey.Medium);
@@ -299,25 +306,29 @@ public sealed class ExportService
                 var body = mainPart.Document.Body!;
 
                 AddParagraph(body, session.Name, bold: true, fontSizeHalfPoints: 32);
-                AddParagraph(body,
-                    $"Datum: {session.StartTime:dd.MM.yyyy HH:mm}   Kroků: {session.StepCount}   Trvání: {session.Duration:mm\\:ss}   Autor: {cfg.DocumentAuthor}");
+                AddParagraph(body, string.Format(L10n.T("ExportMetadataFormat"),
+                    session.StartTime.ToString("g"),
+                    string.Format(L10n.T("ExportStepsFormat"), session.StepCount),
+                    session.Duration.ToString(@"mm\:ss"),
+                    cfg.DocumentAuthor));
                 body.Append(new Paragraph(new Run(new Break())));
 
                 foreach (var step in session.Steps)
                 {
-                    AddParagraph(body, $"Krok {step.StepNumber}: {step.DisplayName}", bold: true, fontSizeHalfPoints: 26);
+                    AddParagraph(body, string.Format(L10n.T("ExportStepFormat"), step.StepNumber, step.DisplayName),
+                        bold: true, fontSizeHalfPoints: 26);
 
                     if (cfg.IncludeTimestamps)
-                        AddParagraph(body, $"Čas: {step.TimeDisplay}  {step.SourceIcon}");
+                        AddParagraph(body, string.Format(L10n.T("ExportTimeFormat"), step.TimeDisplay, step.SourceIcon));
 
                     if (cfg.IncludeWindowTitles && !string.IsNullOrWhiteSpace(step.WindowTitle))
-                        AddParagraph(body, $"Okno: {step.WindowTitle} [{step.ProcessName}]");
+                        AddParagraph(body, string.Format(L10n.T("ExportWindowFormat"), step.WindowTitle, step.ProcessName));
 
                     if (!string.IsNullOrWhiteSpace(step.KeysPressed))
-                        AddParagraph(body, $"Klávesy: {step.KeysPressed}");
+                        AddParagraph(body, string.Format(L10n.T("ExportKeysFormat"), step.KeysPressed));
 
                     if (!string.IsNullOrWhiteSpace(step.Description))
-                        AddParagraph(body, $"Popis: {step.Description}");
+                        AddParagraph(body, string.Format(L10n.T("ExportDescriptionFormat"), step.Description));
 
                     if (!string.IsNullOrWhiteSpace(step.ImagePath) && File.Exists(step.ImagePath))
                         AddImageParagraph(mainPart, body, step.ImagePath);
@@ -361,23 +372,48 @@ public sealed class ExportService
             ".jpg" or ".jpeg" => ImagePartType.Jpeg,
             ".gif" => ImagePartType.Gif,
             ".bmp" => ImagePartType.Bmp,
-            ".tiff" or ".tif" => ImagePartType.Tiff,
+            ".tiff" or ".tif" => ImagePartType.Png,
             _ => ImagePartType.Png
         };
 
         var imagePart = mainPart.AddImagePart(imagePartType);
-        using (var stream = File.OpenRead(imagePath))
+        if (ext is ".tiff" or ".tif")
+        {
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("TIFF export requires Windows.");
+
+            var tiff = ConvertTiffToPng(imagePath);
+            using var stream = new MemoryStream(tiff.Data);
             imagePart.FeedData(stream);
+            var tiffRelationshipId = mainPart.GetIdOfPart(imagePart);
+            AddDrawing(body, imagePath, tiffRelationshipId, tiff.Width, tiff.Height);
+            return;
+        }
+        else
+        {
+            using var stream = File.OpenRead(imagePath);
+            imagePart.FeedData(stream);
+        }
 
         var relationshipId = mainPart.GetIdOfPart(imagePart);
+        if (OperatingSystem.IsWindows())
+        {
+            var (width, height) = GetWindowsImageDimensions(imagePath);
+            AddDrawing(body, imagePath, relationshipId, width, height);
+        }
+        else
+        {
+            using var bitmap = SKBitmap.Decode(imagePath)
+                ?? throw new InvalidDataException($"Unable to decode image: {imagePath}");
+            AddDrawing(body, imagePath, relationshipId, bitmap.Width, bitmap.Height);
+        }
+    }
 
-        using var image = System.Drawing.Image.FromFile(imagePath);
-        double horizontalResolution = image.HorizontalResolution > 0 ? image.HorizontalResolution : 96d;
-        double verticalResolution = image.VerticalResolution > 0 ? image.VerticalResolution : 96d;
-
+    private static void AddDrawing(Body body, string imagePath, string relationshipId, int pixelWidth, int pixelHeight)
+    {
         const long emusPerInch = 914400;
-        long widthEmus = (long)(image.Width / horizontalResolution * emusPerInch);
-        long heightEmus = (long)(image.Height / verticalResolution * emusPerInch);
+        long widthEmus = (long)(pixelWidth / 96d * emusPerInch);
+        long heightEmus = (long)(pixelHeight / 96d * emusPerInch);
 
         const long maxWidthEmus = (long)(6.5 * emusPerInch);
         if (widthEmus > maxWidthEmus)
@@ -427,6 +463,22 @@ public sealed class ExportService
         body.Append(new Paragraph(new Run(drawing)));
     }
 
+    [SupportedOSPlatform("windows")]
+    private static (byte[] Data, int Width, int Height) ConvertTiffToPng(string path)
+    {
+        using var image = System.Drawing.Image.FromFile(path);
+        using var stream = new MemoryStream();
+        image.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+        return (stream.ToArray(), image.Width, image.Height);
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static (int Width, int Height) GetWindowsImageDimensions(string path)
+    {
+        using var image = System.Drawing.Image.FromFile(path);
+        return (image.Width, image.Height);
+    }
+
     // ── HTML builder (shared by MHT + optional standalone) ────────────────
 
     private static string BuildHtml(RecordingSession session,
@@ -468,9 +520,11 @@ public sealed class ExportService
 
         sb.Append($"<title>{WebUtility.HtmlEncode(session.Name)}</title></head><body>");
         sb.Append($"<h1>{WebUtility.HtmlEncode(session.Name)}</h1>");
-        sb.Append($"<p class='meta'>Datum: {session.StartTime:dd.MM.yyyy HH:mm} &nbsp;|&nbsp; " +
-                  $"Kroků: {session.StepCount} &nbsp;|&nbsp; " +
-                  $"Trvání: {session.Duration:mm\\:ss}</p>");
+        sb.Append($"<p class='meta'>{WebUtility.HtmlEncode(string.Format(L10n.T("ExportMetadataFormat"),
+            session.StartTime.ToString("g"),
+            string.Format(L10n.T("ExportStepsFormat"), session.StepCount),
+            session.Duration.ToString(@"mm\:ss"),
+            cfg.DocumentAuthor))}</p>");
 
         foreach (var step in session.Steps)
         {
@@ -487,7 +541,7 @@ public sealed class ExportService
                 var imgSrc = embedCid
                     ? $"cid:img{step.StepNumber}@sr"
                     : step.ImagePath.Replace('\\', '/');
-                sb.Append($"<div class='step-img'><img src='{imgSrc}' alt='Krok {step.StepNumber}'></div>");
+                sb.Append($"<div class='step-img'><img src='{imgSrc}' alt='{WebUtility.HtmlEncode(string.Format(L10n.T("ExportStepAlt"), step.StepNumber))}'></div>");
             }
 
             sb.Append("<div class='step-foot'>");
@@ -502,7 +556,8 @@ public sealed class ExportService
         }
 
         sb.Append("</body></html>");
-        return sb.ToString();
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : "cs";
+        return sb.ToString().Replace("<html lang=\"cs\">", $"<html lang=\"{language}\">", StringComparison.Ordinal);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────

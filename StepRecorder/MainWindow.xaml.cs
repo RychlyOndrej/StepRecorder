@@ -97,6 +97,7 @@ public partial class MainWindow : Window
             ["✅  Export dokončen!"] = "✅  Export completed!",
             ["📤  Exportovat nyní"] = "📤  Export now",
             ["📂  Otevřít výstupní složku"] = "📂  Open output folder",
+            ["Exportuji…"] = "Exporting...",
             ["Připraven k nahrávání."] = "Ready to record.",
             ["NAHRÁVÁM  •  0 kroků"] = "RECORDING  •  0 steps",
             ["Obnovit seznam"] = "Refresh list"

@@ -44,4 +44,51 @@
   <data name="ThemeLabel" xml:space="preserve"><value>Motiv:</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Svetly</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Tmavy</value></data>
+  <data name="ExportPdfProgress" xml:space="preserve"><value>Generuji PDF...</value></data>
+  <data name="ExportMhtProgress" xml:space="preserve"><value>Generuji MHT...</value></data>
+  <data name="ExportWordProgress" xml:space="preserve"><value>Generuji Word...</value></data>
+  <data name="ExportFinished" xml:space="preserve"><value>Hotovo</value></data>
+  <data name="ExportMetadataFormat" xml:space="preserve"><value>Vytvoreno: {0}  |  Kroky: {1}  |  Trvani: {2}  |  Autor: {3}</value></data>
+  <data name="ExportStepsFormat" xml:space="preserve"><value>{0} kroku</value></data>
+  <data name="ExportPage" xml:space="preserve"><value>Strana</value></data>
+  <data name="ExportStepFormat" xml:space="preserve"><value>Krok {0}: {1}</value></data>
+  <data name="ExportTimeFormat" xml:space="preserve"><value>Cas: {0}  {1}</value></data>
+  <data name="ExportWindowFormat" xml:space="preserve"><value>Okno: {0} [{1}]</value></data>
+  <data name="ExportKeysFormat" xml:space="preserve"><value>Klavesy: {0}</value></data>
+  <data name="ExportDescriptionFormat" xml:space="preserve"><value>Popis: {0}</value></data>
+  <data name="ExportStepAlt" xml:space="preserve"><value>Krok {0}</value></data>
+  <data name="LinuxSessionTab" xml:space="preserve"><value>Relace</value></data>
+  <data name="LinuxRecordingTab" xml:space="preserve"><value>Nahrávání</value></data>
+  <data name="LinuxStepsTab" xml:space="preserve"><value>Kroky</value></data>
+  <data name="LinuxExportTab" xml:space="preserve"><value>Export</value></data>
+  <data name="LinuxSessionName" xml:space="preserve"><value>Název relace</value></data>
+  <data name="LinuxOutputFolder" xml:space="preserve"><value>Výstupní složka</value></data>
+  <data name="LinuxBrowse" xml:space="preserve"><value>Procházet...</value></data>
+  <data name="LinuxExportFormats" xml:space="preserve"><value>Formáty exportu</value></data>
+  <data name="LinuxRecordClicks" xml:space="preserve"><value>Zachytit kliknutí myší</value></data>
+  <data name="LinuxRecordKeys" xml:space="preserve"><value>Zaznamenávat napsané klávesy</value></data>
+  <data name="LinuxRecordHotkeys" xml:space="preserve"><value>Použít globální klávesové zkratky</value></data>
+  <data name="LinuxCaptureNote" xml:space="preserve"><value>Linuxová verze snímá celou obrazovku. Na Waylandu může systém vyžádat oprávnění. Výběr okna, ořez kolem kurzoru a názvy oken nejsou v této verzi dostupné.</value></data>
+  <data name="LinuxStart" xml:space="preserve"><value>Spustit nahrávání</value></data>
+  <data name="LinuxStop" xml:space="preserve"><value>Zastavit nahrávání</value></data>
+  <data name="LinuxCaptureNow" xml:space="preserve"><value>Zachytit krok nyní</value></data>
+  <data name="LinuxDescription" xml:space="preserve"><value>Popis kroku</value></data>
+  <data name="LinuxSaveDescription" xml:space="preserve"><value>Uložit popis</value></data>
+  <data name="LinuxSelectStep" xml:space="preserve"><value>Vyberte krok ze seznamu.</value></data>
+  <data name="LinuxNoSteps" xml:space="preserve"><value>Zatím nejsou zaznamenány žádné kroky.</value></data>
+  <data name="LinuxExportNow" xml:space="preserve"><value>Exportovat relaci</value></data>
+  <data name="LinuxOpenFolder" xml:space="preserve"><value>Otevřít výstupní složku</value></data>
+  <data name="LinuxReady" xml:space="preserve"><value>Připraveno k nahrávání.</value></data>
+  <data name="LinuxRecording" xml:space="preserve"><value>Nahrávání běží.</value></data>
+  <data name="LinuxStopped" xml:space="preserve"><value>Nahrávání zastaveno.</value></data>
+  <data name="LinuxExportSuccessFormat" xml:space="preserve"><value>Export dokončen: {0} souborů.</value></data>
+  <data name="LinuxExportFailure" xml:space="preserve"><value>Export se nezdařil.</value></data>
+  <data name="LinuxCaptureFailure" xml:space="preserve"><value>Snímek obrazovky se nepodařilo pořídit. Nainstalujte podporovaný nástroj: grim (Wayland/wlroots), spectacle (KDE), gnome-screenshot (GNOME), scrot nebo ImageMagick.</value></data>
+  <data name="LinuxInputFailure" xml:space="preserve"><value>Globální vstupní hook není dostupný. Zkontrolujte oprávnění desktopu; aplikace nebude oprávnění obcházet.</value></data>
+  <data name="LinuxNoStepsToExport" xml:space="preserve"><value>Nejsou žádné kroky k exportu.</value></data>
+  <data name="LinuxOpenFolderFailure" xml:space="preserve"><value>Výstupní složku se nepodařilo otevřít.</value></data>
+  <data name="LinuxExportBeforeNewSession" xml:space="preserve"><value>Před zahájením nové relace nejprve exportujte aktuální relaci.</value></data>
+  <data name="LinuxTypedKeysUnavailable" xml:space="preserve"><value>Tento desktop nepodporuje zachycení napsaných znaků.</value></data>
+  <data name="LinuxImageDecodeFailure" xml:space="preserve"><value>Pořízený snímek nelze načíst pro anotaci.</value></data>
+  <data name="LinuxHotkeyHint" xml:space="preserve"><value>Zkratky: Ctrl+Shift+F pořídí snímek, Ctrl+Shift+S zastaví nahrávání.</value></data>
 </root>

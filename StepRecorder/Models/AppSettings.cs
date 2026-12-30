@@ -1,7 +1,4 @@
 using System.IO;
-using System.Windows.Input;
-using StepRecorder.Helpers;
-
 namespace StepRecorder.Models;
 
 // ── Enums ─────────────────────────────────────────────────────────────────────
@@ -33,13 +30,12 @@ public class HotkeyDefinition
         get
         {
             var parts = new List<string>();
-            if ((Modifiers & NativeMethods.MOD_CONTROL) != 0) parts.Add("Ctrl");
-            if ((Modifiers & NativeMethods.MOD_SHIFT)   != 0) parts.Add("Shift");
-            if ((Modifiers & NativeMethods.MOD_ALT)     != 0) parts.Add("Alt");
-            if ((Modifiers & NativeMethods.MOD_WIN)     != 0) parts.Add("Win");
+            if ((Modifiers & 0x0002) != 0) parts.Add("Ctrl");
+            if ((Modifiers & 0x0004) != 0) parts.Add("Shift");
+            if ((Modifiers & 0x0001) != 0) parts.Add("Alt");
+            if ((Modifiers & 0x0008) != 0) parts.Add("Win");
 
-            var key = KeyInterop.KeyFromVirtualKey((int)VirtualKey);
-            parts.Add(((Key)key).ToString());
+            parts.Add(FormatVirtualKey(VirtualKey));
 
             return string.Join("+", parts);
         }
@@ -47,8 +43,23 @@ public class HotkeyDefinition
 
     public static HotkeyDefinition CtrlShift(char letter) => new()
     {
-        Modifiers  = NativeMethods.MOD_CONTROL | NativeMethods.MOD_SHIFT,
+        Modifiers  = 0x0002 | 0x0004,
         VirtualKey = (uint)char.ToUpper(letter)
+    };
+
+    private static string FormatVirtualKey(uint key) => key switch
+    {
+        >= 0x41 and <= 0x5A => ((char)key).ToString(),
+        >= 0x30 and <= 0x39 => ((char)key).ToString(),
+        >= 0x60 and <= 0x69 => $"NumPad{key - 0x60}",
+        >= 0x70 and <= 0x87 => $"F{key - 0x6F}",
+        0x08 => "Backspace",
+        0x09 => "Tab",
+        0x0D => "Enter",
+        0x1B => "Escape",
+        0x20 => "Space",
+        0x2E => "Delete",
+        _ => $"Key{key:X2}"
     };
 }
 

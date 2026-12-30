@@ -4,7 +4,7 @@ using System.Resources;
 
 namespace StepRecorder.Helpers;
 
-internal static class L10n
+public static class L10n
 {
     private static readonly ResourceManager ResourceManager =
         new("StepRecorder.Resources.Strings", Assembly.GetExecutingAssembly());

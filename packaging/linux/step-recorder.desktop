@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=StepRecorder
+Comment=Record desktop workflows as step-by-step documentation
+Exec=AppRun
+Icon=step-recorder
+Type=Application
+Terminal=false
+Categories=Utility;

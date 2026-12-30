@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace StepRecorder.Models;
 
 public enum CaptureSource { MouseClick, HotkeyFull, HotkeyCrop }
@@ -41,15 +43,15 @@ public class RecordingStep
     public string DisplayName =>
         !string.IsNullOrWhiteSpace(Description)
             ? Description
-            : $"Krok {StepNumber}{(WindowTitle != null ? " – " + WindowTitle : "")}";
+            : $"{(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "Step" : "Krok")} {StepNumber}{(WindowTitle != null ? " – " + WindowTitle : "")}";
 
     public string TimeDisplay => Timestamp.ToString("HH:mm:ss");
 
     public string SourceIcon => Source switch
     {
         CaptureSource.MouseClick  => "🖱",
-        CaptureSource.HotkeyFull  => "⌨ Celé",
-        CaptureSource.HotkeyCrop  => "⌨ Výřez",
+        CaptureSource.HotkeyFull  => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "⌨ Full" : "⌨ Celé",
+        CaptureSource.HotkeyCrop  => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "⌨ Crop" : "⌨ Výřez",
         _                         => ""
     };
 }
@@ -63,7 +65,8 @@ public class RecordingStep
 public class RecordingSession
 {
     public string   Id            { get; set; } = Guid.NewGuid().ToString("N")[..8];
-    public string   Name          { get; set; } = $"Nahrávka {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
+    public string   Name          { get; set; } =
+        $"{(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "Recording" : "Nahrávka")} {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
     public DateTime StartTime     { get; set; } = DateTime.Now;
     public DateTime? EndTime      { get; set; }
 

@@ -4,25 +4,24 @@ StepRecorder is a project exploring the creation of documentation through step-b
 
 It allows users to capture workflows through screenshots, automatic step numbering, and rich metadata (timestamps, process names, pressed keys) with a "no-friction" experience.
 
+## 🚀 Getting Started (Quick Start)
+
+To use StepRecorder, follow these steps:
+
+1.  **Prerequisites**: Ensure you have the **.NET 9 Runtime** installed on your system.
+2.  **Configuration**: Open the application and navigate to the **Session** tab. Here you can define your session name, select the output folder, and choose your preferred export formats (PDF, MHT, or Word).
+3.  **Setup**: Go to the **Recording** tab. Choose your capture behavior—for example, you can select "Selective Window Capture" to focus on a specific application or "Full Screen" for a broader overview.
+4.  **Recording**: Click **Start recording**. Perform your workflow as usual. The app will automatically capture screenshots and index every step.
+5.  **Export**: Click **Stop and export**. Your documentation will be generated automatically. You can review the final result in the **Export** tab.
+
 ## ✨ Key Features
 
 - **Multi-Platform Support**: Native Windows (WPF) and Linux (Avalonia) clients.
-- **Smart Capture**:
-  - Capture via mouse clicks or hotkeys.
-  - **Selective Window Capture**: Focus on a specific application.
-  - **Automatic Numbering**: Every step is automatically indexed.
-- **Rich Metadata**: Every step records the timestamp, window/process name, and keys pressed.
-- **Visual Annotations**: Click highlights (color/radius) and optional step badges on image.
+- **Smart Capture**: Capture via mouse clicks, hotkeys, or selective window focus.
+- **Automatic Numbering**: Every captured step is automatically indexed for clarity.
+- **Rich Metadata**: Every step records timestamps, window/process names, and keys pressed.
+- **Visual Annotations**: Click highlights (color/radius) and optional step badges on images.
 - **Safety First**: Double-click protection and unique session folder management.
-
-## 🚀 Export Options
-
-Generate professional documentation in:
-- **PDF**
-- **MHT**
-- **Word (.docx)**
-
-The application provides a built-in previewer to open the generated files immediately after export.
 
 ## 🛠 Tech Stack
 
@@ -38,15 +37,6 @@ The Linux client targets **.NET 10** and supports:
 - **AppImage** bundles (prebuilt x86_64).
 - **Screen Capture**: Requires `grim`, `spectacle`, or `gnome-screenshot`.
 
-## 📖 Quick Start
-
-1. **Configure**: In the **Session** tab, define the name, folder, and export formats.
-2. **Setup**: In the **Recording** tab, choose your capture behavior (e.g., window-only or full-screen).
-3. **Record**: Click **Start recording**, perform your workflow, and hit **Stop and export**.
-4. **Review**: View your generated files in the **Export** tab.
-
----
-
 ## 📂 Project Structure
 
 - `StepRecorder/` - Core UI (WPF) and Logic.
@@ -57,3 +47,12 @@ The Linux client targets **.NET 10** and supports:
 ## 🤝 Contributing
 
 Contributions are welcome! Please see the [Issues](https://github.com/RychlyOndrej/StepRecorder/issues) page for open tasks.
+
+---
+
+## 📄 License
+
+This project is licensed under the **GNU General Public License (GPL) v3.0**. 
+
+**What this means for you:**
+If you use this code, even partially, in any of your own projects, you are required to release your entire project's source code under the same license. This ensures the software remains open-source for everyone.

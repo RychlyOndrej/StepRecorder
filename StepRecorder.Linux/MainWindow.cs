@@ -565,13 +565,16 @@ public sealed class MainWindow : Window
                     if (_hotkeyToSet == i)
                     {
                         _isListeningForHotkey = false;
-                        _fullCaptureHotkeyLabel.Text = _settings.HotkeyFullCapture.DisplayText;
-                        _cropCaptureHotkeyLabel.Text = _settings.HotkeyCropCapture.DisplayText;
-                        _stopRecordingHotkeyLabel.Text = _settings.HotkeyStopRecording.DisplayText;
-                        _fullCaptureHotkeyButton.IsEnabled = true;
-                        _cropCaptureHotkeyButton.IsEnabled = true;
-                        _stopRecordingHotkeyButton.IsEnabled = true;
-                        _status.Text = L10n.T("HotkeySetSuccessfully");
+                        Dispatcher.UIThread.Post(() =>
+                        {
+                            _fullCaptureHotkeyLabel.Text = _settings.HotkeyFullCapture.DisplayText;
+                            _cropCaptureHotkeyLabel.Text = _settings.HotkeyCropCapture.DisplayText;
+                            _stopRecordingHotkeyLabel.Text = _settings.HotkeyStopRecording.DisplayText;
+                            _fullCaptureHotkeyButton.IsEnabled = true;
+                            _cropCaptureHotkeyButton.IsEnabled = true;
+                            _stopRecordingHotkeyButton.IsEnabled = true;
+                            _status.Text = L10n.T("HotkeySetSuccessfully");
+                        });
                         return;
                     }
                 }

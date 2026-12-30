@@ -35,6 +35,15 @@ public sealed class MainWindow : Window
     private readonly CheckBox _captureClicks = new();
     private readonly CheckBox _recordKeys = new();
     private readonly CheckBox _captureHotkeys = new();
+    private readonly TextBlock _fullCaptureHotkeyLabel = new();
+    private readonly Button _fullCaptureHotkeyButton = new();
+    private readonly TextBlock _cropCaptureHotkeyLabel = new();
+    private readonly Button _cropCaptureHotkeyButton = new();
+    private readonly TextBlock _stopRecordingHotkeyLabel = new();
+    private readonly Button _stopRecordingHotkeyButton = new();
+
+    private bool _isListeningForHotkey;
+    private int _hotkeyToSet; // 0: Full, 1: Crop, 2: Stop
     private readonly CheckBox _exportPdf = new();
     private readonly CheckBox _exportMht = new();
     private readonly CheckBox _exportWord = new();
@@ -56,6 +65,8 @@ public sealed class MainWindow : Window
     private bool _hasAbsoluteMouseCoordinates;
     private bool _controlDown;
     private bool _shiftDown;
+    private bool _altDown;
+    private bool _winDown;
 
     public MainWindow(AppSettings settings, RecordingSession? existingSession = null, bool existingSessionExported = false)
     {
@@ -193,10 +204,69 @@ public sealed class MainWindow : Window
         var panel = NewFormPanel();
         _captureClicks.Content = L10n.T("LinuxRecordClicks");
         _recordKeys.Content = L10n.T("LinuxRecordKeys");
-        _captureHotkeys.Content = L10n.T("LinuxRecordHotkeys");
         panel.Children.Add(_captureClicks);
         panel.Children.Add(_recordKeys);
-        panel.Children.Add(_captureHotkeys);
+
+        panel.Children.Add(new TextBlock
+        {
+            Text = L10n.T("LinuxRecordHotkeys"),
+            FontSize = 15,
+            FontWeight = Avalonia.Media.FontWeight.SemiBold,
+            Margin = new Thickness(0, 14, 0, 4)
+        });
+
+        var hotkeysPanel = new StackPanel
+        {
+            Spacing = 10,
+            Margin = new Thickness(0, 10, 0, 0)
+        };
+
+        _captureHotkeys.Content = L10n.T("LinuxCaptureOnHotkey");
+        _captureHotkeys.IsChecked = _settings.CaptureOnHotkey;
+        _captureHotkeys.IsCheckedChanged += (_, _) => SaveSettings();
+        hotkeysPanel.Children.Add(_captureHotkeys);
+
+        _fullCaptureHotkeyLabel.Text = _settings.HotkeyFullCapture.DisplayText;
+        _fullCaptureHotkeyButton.Content = L10n.T("SetFullHotkey");
+        _fullCaptureHotkeyButton.Click += (_, _) =>
+        {
+            _hotkeyToSet = 0;
+            _isListeningForHotkey = true;
+            _fullCaptureHotkeyButton.IsEnabled = false;
+            _cropCaptureHotkeyButton.IsEnabled = false;
+            _stopRecordingHotkeyButton.IsEnabled = false;
+            _status.Text = L10n.T("ListeningForFullHotkey");
+        };
+        hotkeysPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _fullCaptureHotkeyLabel, _fullCaptureHotkeyButton } });
+
+        _cropCaptureHotkeyLabel.Text = _settings.HotkeyCropCapture.DisplayText;
+        _cropCaptureHotkeyButton.Content = L10n.T("SetCropHotkey");
+        _cropCaptureHotkeyButton.Click += (_, _) =>
+        {
+            _hotkeyToSet = 1;
+            _isListeningForHotkey = true;
+            _fullCaptureHotkeyButton.IsEnabled = false;
+            _cropCaptureHotkeyButton.IsEnabled = false;
+            _stopRecordingHotkeyButton.IsEnabled = false;
+            _status.Text = L10n.T("ListeningForCropHotkey");
+        };
+        hotkeysPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _cropCaptureHotkeyLabel, _cropCaptureHotkeyButton } });
+
+        _stopRecordingHotkeyLabel.Text = _settings.HotkeyStopRecording.DisplayText;
+        _stopRecordingHotkeyButton.Content = L10n.T("SetStopHotkey");
+        _stopRecordingHotkeyButton.Click += (_, _) =>
+        {
+            _hotkeyToSet = 2;
+            _isListeningForHotkey = true;
+            _fullCaptureHotkeyButton.IsEnabled = false;
+            _cropCaptureHotkeyButton.IsEnabled = false;
+            _stopRecordingHotkeyButton.IsEnabled = false;
+            _status.Text = L10n.T("ListeningForStopHotkey");
+        };
+        hotkeysPanel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _stopRecordingHotkeyLabel, _stopRecordingHotkeyButton } });
+
+        panel.Children.Add(hotkeysPanel);
+
         panel.Children.Add(new TextBlock
         {
             Text = $"{L10n.T("LinuxHotkeyHint")} {L10n.T("LinuxCaptureNote")}",
@@ -470,14 +540,65 @@ public sealed class MainWindow : Window
             _controlDown = pressed;
         else if (key.Contains("SHIFT", StringComparison.OrdinalIgnoreCase))
             _shiftDown = pressed;
+        else if (key.Contains("ALT", StringComparison.OrdinalIgnoreCase))
+            _altDown = pressed;
+        else if (key.Contains("WIN", StringComparison.OrdinalIgnoreCase))
+            _winDown = pressed;
 
-        if (!pressed || !_settings.CaptureOnHotkey || !_controlDown || !_shiftDown)
+        if (!pressed || !_settings.CaptureOnHotkey)
             return;
 
-        if (key.EndsWith("F", StringComparison.OrdinalIgnoreCase))
-            Dispatcher.UIThread.Post(() => _ = CaptureStepAsync(CaptureSource.HotkeyFull));
-        else if (key.EndsWith("S", StringComparison.OrdinalIgnoreCase))
-            Dispatcher.UIThread.Post(StopRecording);
+        uint currentModifiers = 0;
+        if (_altDown) currentModifiers |= 0x0001;
+        if (_controlDown) currentModifiers |= 0x0002;
+        if (_shiftDown) currentModifiers |= 0x0004;
+        if (_winDown) currentModifiers |= 0x0008;
+
+        if (_isListeningForHotkey)
+        {
+            var hotkeys = new HotkeyDefinition[] { _settings.HotkeyFullCapture, _settings.HotkeyCropCapture, _settings.HotkeyStopRecording };
+            for (int i = 0; i < 3; i++)
+            {
+                if (hotkeys[i].Modifiers == currentModifiers && 
+                    hotkeys[i].DisplayText.Split('+').Last().Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (_hotkeyToSet == i)
+                    {
+                        _isListeningForHotkey = false;
+                        _fullCaptureHotkeyLabel.Text = _settings.HotkeyFullCapture.DisplayText;
+                        _cropCaptureHotkeyLabel.Text = _settings.HotkeyCropCapture.DisplayText;
+                        _stopRecordingHotkeyLabel.Text = _settings.HotkeyStopRecording.DisplayText;
+                        _fullCaptureHotkeyButton.IsEnabled = true;
+                        _cropCaptureHotkeyButton.IsEnabled = true;
+                        _stopRecordingHotkeyButton.IsEnabled = true;
+                        _status.Text = L10n.T("HotkeySetSuccessfully");
+                        return;
+                    }
+                }
+            }
+        }
+        else
+        {
+            var fullCaptureKey = _settings.HotkeyFullCapture.DisplayText.Split('+').Last().Trim();
+            var cropCaptureKey = _settings.HotkeyCropCapture.DisplayText.Split('+').Last().Trim();
+            var stopRecordingKey = _settings.HotkeyStopRecording.DisplayText.Split('+').Last().Trim();
+    
+            if (_settings.HotkeyFullCapture.Modifiers == currentModifiers && 
+                key.Equals(fullCaptureKey, StringComparison.OrdinalIgnoreCase))
+            {
+                Dispatcher.UIThread.Post(() => _ = CaptureStepAsync(CaptureSource.HotkeyFull));
+            }
+            else if (_settings.HotkeyCropCapture.Modifiers == currentModifiers && 
+                key.Equals(cropCaptureKey, StringComparison.OrdinalIgnoreCase))
+            {
+                Dispatcher.UIThread.Post(() => _ = CaptureStepAsync(CaptureSource.HotkeyCrop));
+            }
+            else if (_settings.HotkeyStopRecording.Modifiers == currentModifiers && 
+                key.Equals(stopRecordingKey, StringComparison.OrdinalIgnoreCase))
+            {
+                Dispatcher.UIThread.Post(StopRecording);
+            }
+        }
     }
 
     private async Task CaptureStepAsync(CaptureSource source, int clickX = 0, int clickY = 0)

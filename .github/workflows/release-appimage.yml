@@ -46,7 +46,8 @@ jobs:
 
       - name: Publish Linux application
         run: >-
-          dotnet publish StepRecorder.Linux/StepRecorder.Linux.csproj
+          dotnet restore StepRecorder.Linux/StepRecorder.Linux.csproj
+          && dotnet publish StepRecorder.Linux/StepRecorder.Linux.csproj
           --configuration Release
           --runtime linux-x64
           --self-contained true

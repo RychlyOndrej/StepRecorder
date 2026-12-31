@@ -50,6 +50,7 @@ jobs:
           --configuration Release
           --runtime linux-x64
           --self-contained true
+          -p:IncludeNativeLibrariesForSelfExtract=true
           --output "${RUNNER_TEMP}/step-recorder-publish"
 
       - name: Download packaging tools
